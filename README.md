@@ -22,11 +22,14 @@ no public issue tracker). I'll look at reports when I can, but please forgive me
 Download `RefreshRateSwitcher-Setup-<version>.exe` from the [latest release](../../releases/latest) and run it. It installs per-user (no admin) to
 `%LOCALAPPDATA%\Programs\Refresh Rate Switcher`, adds a Start Menu entry, and registers
 in Settings → Apps → Installed apps. Running the setup again upgrades in place and keeps your settings.
+If you choose a different folder when upgrading, the old copy is closed and removed.
 
 <img src="docs/screenshots/start-menu.png" width="110" alt="Start Menu entry" align="right">
 
 Setup asks whether to **start the app when you sign in to Windows** (recommended; you can change it later).
-For silent installs, use `/S`, and add `/NOSTARTUP` to skip the startup entry.
+For silent installs, use `/S`, and add `/NOSTARTUP` to skip the startup entry. A silent install closes a
+running copy but doesn't start the app again (so scripts that wait for setup to finish don't wait forever);
+it starts at the next sign-in, or from the Start Menu.
 
 On first run, the built-in laptop screen is set to switch between its highest rate when plugged in and
 60 Hz (or its lowest rate) on battery. External monitors are left alone until you turn them on in Settings,
@@ -61,18 +64,33 @@ Hover over it to see both settings.
 
 Click the icon to show the quick menu:
 
-<img src="docs/screenshots/tray-menu.png" width="420" alt="Tray menu with the Plugged in submenu open">
+| Plugged in | On battery |
+|:---:|:---:|
+| <img src="docs/screenshots/tray-menu.png" width="400" alt="Tray menu when plugged in, with the Plugged in submenu open showing 120 Hz (current) and 60 Hz"> | <img src="docs/screenshots/tray-menu-battery.png" width="400" alt="Tray menu on battery, with the On battery submenu open showing 120 Hz and 60 Hz (current)"> |
 
 - **Settings…**: opens the settings window
 - **Auto-switch enabled**: master on/off toggle
 - **Plugged in ▸ / On battery ▸**: pick the rate for each state. With more than one display,
-  each display gets its own submenu, including **Switch this display**.
+  each display gets its own submenu.
+- **Switch this display**: turn switching on or off for a display (with one display it's in the main menu)
 - **Start with Windows**, **Show notifications**, **About**, **Exit**
+
+**Start with Windows** follows Windows' own switch too: if you turn the app off in Task Manager → Startup apps
+(or Settings → Apps → Startup), it shows as off here, and ticking it here turns it back on.
 
 ### Settings window
 Open it from **Settings…** in the tray menu, or from the Start Menu. Each connected display has its own
-section: tick **Switch this display automatically** and choose its plugged-in and battery rates.
-Changes apply immediately. Closing the window keeps the app running in the tray.
+section: tick **Switch this display automatically** and choose its plugged-in and battery rates. A new
+monitor appears as soon as it's connected, and the rate lists update if you change resolution.
+
+Changes apply immediately, and only to the display and power state you changed: a rate you picked in
+Windows for another display stays. You can choose rates while auto-switch is off, ready for when you turn
+it on. The line under each display shows its current rate, and says so if it was changed outside the app.
+Closing the window keeps the app running in the tray.
+
+| Plugged in | On battery |
+|:---:|:---:|
+| <img src="docs/screenshots/settings-window.png" width="380" alt="Settings window when plugged in: built-in display now 120 Hz, using the plugged-in rate"> | <img src="docs/screenshots/settings-window-battery.png" width="380" alt="Settings window on battery: built-in display now 60 Hz, using the battery rate"> |
 
 <p align="center"><img src="docs/screenshots/settings-2displays.png" width="429" alt="Settings window with a built-in display and an external monitor, each with its own rates"><br>
 <sub>Example with an external monitor connected</sub></p>
@@ -80,26 +98,28 @@ Changes apply immediately. Closing the window keeps the app running in the tray.
 Settings follow the monitor rather than the port, so a monitor keeps its settings when you plug it into a
 different port or dock. Two identical monitors (same make and model) are told apart by the port they were
 last connected to: plugging in a second one doesn't change the first one's settings, but if you swap their
-cables, they swap settings.
+cables, they swap settings. A monitor that briefly disconnects (a dock reconnecting, switching inputs, a
+graphics driver update) is set back to its rate when it returns.
 
-The **About** tab shows the version, licence and links to the latest release and the source code.
-The app itself never connects to the internet, so it doesn't check for updates automatically:
-to update, download the latest installer and run it. **Copy system info** copies your display details,
-which is useful in a bug report.
+The **About** tab shows the version, copyright and licence (it opens the copy installed with the app), and
+links to the latest release, the source code and the private reporting form. The app itself never connects
+to the internet, so it doesn't check for updates automatically: to update, download the latest installer and
+run it. **Copy system info** copies your display details to paste into a report.
 
 When the power source changes it switches the rate and, if notifications are on, tells you:
 
 <img src="docs/screenshots/notification-plugged-in.png" width="380" alt="Notification: Plugged in, refresh rate set to 120 Hz"> <img src="docs/screenshots/notification-battery.png" width="380" alt="Notification: On battery, refresh rate set to 60 Hz">
 
-It's lightweight and uses very few resources: it sleeps until the power source or display setup changes,
-so it uses no CPU while idle. The settings window is only created when you open it and is freed again
-when you close it.
+It's lightweight and uses very few resources: about 5 MB of memory in the tray, and no CPU while idle,
+because it sleeps until the power source or display setup changes. Reacting to a change takes the app
+around 10 ms. The settings window is only created when you open it and is freed again when you close it.
 
 <img src="docs/screenshots/task-manager.png" width="600" alt="Task Manager showing RefreshRateSwitcher as a background process using 0% CPU">
 
 ## Uninstall
 Settings → Apps → Installed apps → Refresh Rate Switcher → Uninstall.
-This closes the app and removes files, the Start Menu entry, the startup entry and saved settings.
+This closes the app and removes files, the Start Menu entry, the startup entry (including Windows'
+Startup apps setting for it) and saved settings.
 
 ## Known limitations
 - **Not compatible with Windows 11 Dynamic refresh rate (DRR).** This app sets a *fixed* refresh rate,
@@ -110,7 +130,9 @@ This closes the app and removes files, the Start Menu entry, the startup entry a
   on power events will conflict with this app. Turn that feature off in the vendor tool.
 - Displays set to **Duplicate** share one refresh rate, so they appear as a single entry.
 - If you change a display's rate yourself in Windows Settings, the app leaves it until the next time you
-  plug in or unplug, or the PC wakes from sleep (some drivers reset the rate on wake, so it's set again then).
+  plug in or unplug, the PC wakes from sleep (some drivers reset the rate on wake, so it's set again then),
+  the monitor is reconnected, or you change that display's rates in the app.
+- Only progressive (non-interlaced) refresh rates are offered.
 
 ## Build from source
 `dotnet build -c Release` (needs the .NET SDK; the .NET Framework 4.8 reference assemblies come from NuGet automatically).
