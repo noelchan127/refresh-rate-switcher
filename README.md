@@ -66,7 +66,7 @@ Click the icon to show the quick menu:
 
 | Plugged in | On battery |
 |:---:|:---:|
-| <img src="docs/screenshots/tray-menu.png" width="400" alt="Tray menu when plugged in, with the Plugged in submenu open showing 120 Hz (current) and 60 Hz"> | <img src="docs/screenshots/tray-menu-battery.png" width="400" alt="Tray menu on battery, with the On battery submenu open showing 120 Hz and 60 Hz (current)"> |
+| <img src="docs/screenshots/tray-menu-plugged-in.png" width="400" alt="Tray menu when plugged in, with the Plugged in submenu open showing 120 Hz (current) and 60 Hz"> | <img src="docs/screenshots/tray-menu-battery.png" width="400" alt="Tray menu on battery, with the On battery submenu open showing 120 Hz and 60 Hz (current)"> |
 
 - **Settings…**: opens the settings window
 - **Auto-switch enabled**: master on/off toggle
