@@ -64,7 +64,9 @@ Hover over it to see both settings.
 
 Click the icon to show the quick menu:
 
-<img src="docs/screenshots/tray-menu.png" width="420" alt="Tray menu with the Plugged in submenu open">
+| Plugged in | On battery |
+|:---:|:---:|
+| <img src="docs/screenshots/tray-menu.png" width="400" alt="Tray menu when plugged in, with the Plugged in submenu open showing 120 Hz (current) and 60 Hz"> | <img src="docs/screenshots/tray-menu-battery.png" width="400" alt="Tray menu on battery, with the On battery submenu open showing 120 Hz and 60 Hz (current)"> |
 
 - **Settings…**: opens the settings window
 - **Auto-switch enabled**: master on/off toggle
@@ -85,6 +87,10 @@ Changes apply immediately, and only to the display and power state you changed: 
 Windows for another display stays. You can choose rates while auto-switch is off, ready for when you turn
 it on. The line under each display shows its current rate, and says so if it was changed outside the app.
 Closing the window keeps the app running in the tray.
+
+| Plugged in | On battery |
+|:---:|:---:|
+| <img src="docs/screenshots/settings-window.png" width="380" alt="Settings window when plugged in: built-in display now 120 Hz, using the plugged-in rate"> | <img src="docs/screenshots/settings-window-battery.png" width="380" alt="Settings window on battery: built-in display now 60 Hz, using the battery rate"> |
 
 <p align="center"><img src="docs/screenshots/settings-2displays.png" width="429" alt="Settings window with a built-in display and an external monitor, each with its own rates"><br>
 <sub>Example with an external monitor connected</sub></p>
