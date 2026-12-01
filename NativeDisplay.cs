@@ -311,7 +311,7 @@ namespace RefreshRateSwitcher
             foreach (var g in list.GroupBy(d => d.Name, StringComparer.OrdinalIgnoreCase).Where(g => g.Count() > 1))
             {
                 int n = 1;
-                foreach (var d in g.OrderBy(x => x.Connector).ThenBy(x => x.DeviceName, StringComparer.OrdinalIgnoreCase))
+                foreach (var d in g.OrderBy(x => x.OutputTech).ThenBy(x => x.Connector).ThenBy(x => x.DeviceName, StringComparer.OrdinalIgnoreCase))
                     d.Name += $" ({n++})";
             }
 

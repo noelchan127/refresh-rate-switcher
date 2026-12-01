@@ -403,6 +403,14 @@ namespace RefreshRateSwitcher
 
         // ------------------------------------------------------------------ diagnostics
 
+        /// <summary>Windows 11 still says "Windows 10" in the registry; build 22000 and later is Windows 11.</summary>
+        internal static string WindowsName(string productName, string build)
+        {
+            if (string.IsNullOrEmpty(productName)) return "Windows";
+            return int.TryParse(build, out int b) && b >= 22000 && productName.Contains("Windows 10")
+                ? productName.Replace("Windows 10", "Windows 11") : productName;
+        }
+
         internal static string DiagnosticText(IAppHost host)
         {
             var sb = new StringBuilder();
@@ -410,7 +418,10 @@ namespace RefreshRateSwitcher
             try
             {
                 using (var k = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Windows NT\CurrentVersion"))
-                    sb.AppendLine($"Windows: {k?.GetValue("ProductName")} {k?.GetValue("DisplayVersion")} build {k?.GetValue("CurrentBuild")}.{k?.GetValue("UBR")}");
+                {
+                    string build = k?.GetValue("CurrentBuild") as string;
+                    sb.AppendLine($"Windows: {WindowsName(k?.GetValue("ProductName") as string, build)} {k?.GetValue("DisplayVersion")} build {build}.{k?.GetValue("UBR")}");
+                }
             }
             catch { sb.AppendLine("Windows: " + Environment.OSVersion); }
             var ps = SystemInformation.PowerStatus;

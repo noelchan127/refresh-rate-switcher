@@ -150,6 +150,22 @@ namespace RefreshRateSwitcher
             Check(l[1].Name == "DELL U2723QE (1)" && l[2].Name == "DELL U2723QE (2)", $"identical monitors get numbered names → {l[1].Name}, {l[2].Name}");
             Check(l[3].Key == "path:" + LgPath, "monitor without EDID IDs uses its device path");
 
+            // Same model on HDMI and DisplayPort, both port 0: the numbers follow the cable type, not the
+            // Windows device names (which can swap after a restart)
+            foreach (bool swapped in new[] { false, true })
+            {
+                var pair = new List<DisplayInfo>
+                {
+                    new DisplayInfo { DeviceName = swapped ? @"\\.\DISPLAY3" : @"\\.\DISPLAY2", Name = "DELL U2723QE", EdidValid = true,
+                                      EdidManufacturer = 0xAC10, EdidProduct = 0xA0B1, OutputTech = 5, Connector = 0 },
+                    new DisplayInfo { DeviceName = swapped ? @"\\.\DISPLAY2" : @"\\.\DISPLAY3", Name = "DELL U2723QE", EdidValid = true,
+                                      EdidManufacturer = 0xAC10, EdidProduct = 0xA0B1, OutputTech = 10, Connector = 0 },
+                };
+                NativeDisplay.AssignKeys(pair);
+                Check(pair[0].Name == "DELL U2723QE (1)" && pair[1].Name == "DELL U2723QE (2)",
+                      $"identical monitors on different cable types keep their numbers{(swapped ? " after a restart" : "")} → {pair[0].Name}, {pair[1].Name}");
+            }
+
             var single = new List<DisplayInfo> { Laptop()[1] };
             NativeDisplay.AssignKeys(single);
             Check(single[0].Key == "edid:AC10-A0B1", "single monitor keyed by model, so it keeps settings on any port");
@@ -389,6 +405,16 @@ namespace RefreshRateSwitcher
             Check(TrayApp.Rank("power status") < TrayApp.Rank("resume") && TrayApp.Rank("display change") < TrayApp.Rank("power status") &&
                   TrayApp.Rank("retry") == TrayApp.Rank("display change") && TrayApp.Rank("") == 0,
                   "a battery-% update right after waking doesn't cancel the wake re-apply; power events outrank display changes");
+            Check(TrayApp.KeepPending("power status", "power status") && !TrayApp.KeepPending("power status", "") &&
+                  !TrayApp.KeepPending("power status", "display change") && !TrayApp.KeepPending("resume", "power status") &&
+                  TrayApp.KeepPending("display change", "power status"),
+                  "a burst of power notifications doesn't push the switch back; wake still takes over");
+            Check(TrayApp.PowerWaitMs <= 500, $"switch {TrayApp.PowerWaitMs} ms after plugging in or unplugging");
+
+            Check(SettingsForm.WindowsName("Windows 10 Pro", "26100") == "Windows 11 Pro" &&
+                  SettingsForm.WindowsName("Windows 10 Home", "19045") == "Windows 10 Home" &&
+                  SettingsForm.WindowsName(null, null) == "Windows",
+                  "system info names Windows 11 correctly");
 
             const string D1 = @"\\.\DISPLAY1", D2 = @"\\.\DISPLAY2", D3 = @"\\.\DISPLAY3";
             var c = new ApplyCache();

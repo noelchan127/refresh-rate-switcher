@@ -24,6 +24,7 @@ namespace RefreshRateSwitcher
         readonly Settings _settings;
         readonly System.Windows.Forms.Timer _debounce;
         string _pendingReason = "";
+        HashSet<string> _seenKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);   // displays at the last re-apply
         Icon _currentIcon;
         SettingsForm _form;
 
@@ -205,7 +206,8 @@ namespace RefreshRateSwitcher
         {
             // StatusChange fires for AC/DC changes and also battery % changes: Apply() checks which.
             // Resume: some drivers reset the mode after sleep, so re-apply after a short delay.
-            if (mode == PowerModes.StatusChange) Schedule("power status", 1500);
+            // The short wait lets Windows finish reporting the new power source (it often sends 2–3 updates).
+            if (mode == PowerModes.StatusChange) Schedule("power status", PowerWaitMs);
             else if (mode == PowerModes.Resume) { _displayCache.Invalidate(); Schedule("resume", 4000); }
         }
 
@@ -236,11 +238,21 @@ namespace RefreshRateSwitcher
         internal static int Rank(string reason) =>
             reason == "resume" ? 3 : reason == "power status" ? 2 : reason == "" ? 0 : 1;
 
+        /// <summary>Wait after a power notification before switching (was 1.5 s, restarted by each update).</summary>
+        internal const int PowerWaitMs = 500;
+
+        /// <summary>
+        /// True if a new request should leave the pending one as it is: a lower-priority reason, or another
+        /// power notification while one is already waiting (so a burst of them doesn't push the switch back).
+        /// </summary>
+        internal static bool KeepPending(string reason, string pending) =>
+            Rank(reason) < Rank(pending) || (reason == "power status" && pending == "power status");
+
         void Schedule(string reason, int ms)
         {
             // Windows often sends a battery-% notification right after waking: it mustn't replace the
             // pending wake re-apply (which would then be skipped as "nothing changed")
-            if (Rank(reason) < Rank(_pendingReason)) return;
+            if (KeepPending(reason, _pendingReason)) return;
             _pendingReason = reason;
             _debounce.Stop();
             _debounce.Interval = ms;
@@ -259,6 +271,10 @@ namespace RefreshRateSwitcher
             catch { return; }
 
             if (_settings.EnsureDisplays(displays, Rates)) Save();
+
+            // A newly connected display gets its own retries, even if an earlier one used them all up
+            if (displays.Any(d => !_seenKeys.Contains(d.Key))) _retries = 0;
+            _seenKeys = new HashSet<string>(displays.Select(d => d.Key), StringComparer.OrdinalIgnoreCase);
 
             bool ac = OnAC;
             bool sourceChanged = ac != _lastAC;
@@ -314,19 +330,21 @@ namespace RefreshRateSwitcher
                     }
                 }
 
-                // Also when the power source changed during sleep (the wake re-apply handles that)
-                if (changed.Count > 0 && (reason == "power change" || reason == "manual" || reason == "enabled" ||
-                                          (reason == "resume" && sourceChanged)))
-                    Notify(AppInfo.StateName(ac), string.Join("\n", changed));
             }
+
+            // Also when the power source changed during sleep (the wake re-apply handles that)
+            bool announce = changed.Count > 0 && (reason == "power change" || reason == "manual" || reason == "enabled" ||
+                                                  (reason == "resume" && sourceChanged));
 
             // Try again shortly for a change the driver refused or rates it hadn't reported yet.
             // Bounded, and never in place of a pending event (which re-applies anyway).
             if (!retry) _retries = 0;
             else if (_retries < ApplyCache.MaxTries && _pendingReason == "") { _retries++; Schedule("retry", 5000); }
 
+            // Icon and window first: showing a notification can take a moment when Windows is busy
             UpdateIcon();
             _form?.RefreshState();
+            if (announce) Notify(AppInfo.StateName(ac), string.Join("\n", changed));
             if (_testPower != null)
             {
                 long total = System.Diagnostics.Stopwatch.GetTimestamp() - started, f = System.Diagnostics.Stopwatch.Frequency;
