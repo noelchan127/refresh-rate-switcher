@@ -76,7 +76,8 @@ Click the icon to show the quick menu:
 - **Start with Windows**, **Show notifications**, **About**, **Exit**
 
 **Start with Windows** follows Windows' own switch too: if you turn the app off in Task Manager → Startup apps
-(or Settings → Apps → Startup), it shows as off here, and ticking it here turns it back on.
+(or Settings → Apps → Startup), it shows as off here, and ticking it here turns it back on. The installer
+follows it too: upgrading keeps it off, and ticking the option in the installer turns it back on.
 
 ### Settings window
 Open it from **Settings…** in the tray menu, or from the Start Menu. Each connected display has its own
@@ -97,8 +98,8 @@ Closing the window keeps the app running in the tray.
 
 Settings follow the monitor rather than the port, so a monitor keeps its settings when you plug it into a
 different port or dock. Two identical monitors (same make and model) are told apart by the port they were
-last connected to: plugging in a second one doesn't change the first one's settings, but if you swap their
-cables, they swap settings. A monitor that briefly disconnects (a dock reconnecting, switching inputs, a
+last connected to, and are named (1) and (2) in port order: plugging in a second one doesn't change the
+first one's settings, but if you swap their cables, they swap settings. A monitor that briefly disconnects (a dock reconnecting, switching inputs, a
 graphics driver update) is set back to its rate when it returns.
 
 The **About** tab shows the version, copyright and licence (it opens the copy installed with the app), and
@@ -106,7 +107,8 @@ links to the latest release, the source code and the private reporting form. The
 to the internet, so it doesn't check for updates automatically: to update, download the latest installer and
 run it. **Copy system info** copies your display details to paste into a report.
 
-When the power source changes it switches the rate and, if notifications are on, tells you:
+When the power source changes it switches the rate about half a second later and, if notifications are on,
+tells you:
 
 <img src="docs/screenshots/notification-plugged-in.png" width="380" alt="Notification: Plugged in, refresh rate set to 120 Hz"> <img src="docs/screenshots/notification-battery.png" width="380" alt="Notification: On battery, refresh rate set to 60 Hz">
 
