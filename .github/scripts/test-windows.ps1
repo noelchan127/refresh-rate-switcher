@@ -198,6 +198,23 @@ Install $setup @('/STARTUP') | Out-Null
 Check ((RunValue) -eq "`"$installedExe`" --background") '/STARTUP turns it on'
 Install $setup | Out-Null
 Check ($null -ne (RunValue)) 'reinstall keeps the earlier choice (still on)'
+
+# Turned off in Task Manager → Startup apps: an upgrade must show it unticked and keep it off
+if (-not (Test-Path $approvedKey)) { New-Item $approvedKey -Force | Out-Null }
+Set-ItemProperty $approvedKey RefreshRateSwitcher ([byte[]](3,0,0,0,0,0,0,0,0,0,0,0))
+Install $setup | Out-Null
+Check ($null -eq (RunValue)) 'upgrade keeps startup off when it was turned off in Task Manager'
+Check ($null -eq (Get-ItemProperty $approvedKey -ErrorAction SilentlyContinue).RefreshRateSwitcher) '…and tidies up the Task Manager entry'
+# Turned off in Task Manager, then ticked in the installer: really on again
+Install $setup @('/STARTUP') | Out-Null
+Set-ItemProperty $approvedKey RefreshRateSwitcher ([byte[]](3,0,0,0,0,0,0,0,0,0,0,0))
+Install $setup @('/STARTUP') | Out-Null
+Check ((RunValue) -eq "`"$installedExe`" --background" -and
+       $null -eq (Get-ItemProperty $approvedKey -ErrorAction SilentlyContinue).RefreshRateSwitcher) 'ticking it in the installer turns it back on in Task Manager too'
+# An "on" entry in Task Manager (even first byte) keeps the earlier choice
+Set-ItemProperty $approvedKey RefreshRateSwitcher ([byte[]](2,0,0,0,0,0,0,0,0,0,0,0))
+Install $setup | Out-Null
+Check ($null -ne (RunValue)) 'upgrade keeps startup on when Task Manager shows it on'
 Uninstall
 
 # ------------------------------------------------------------------ 5b. setup closes only the installed copy

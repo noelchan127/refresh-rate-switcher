@@ -130,14 +130,20 @@ function Install-VirtualDisplays([int]$Count = 1, [int[]]$Rates = @(60, 120, 144
   $tmp = Join-Path $env:RUNNER_TEMP 'vdd'
   New-Item -ItemType Directory -Force $tmp | Out-Null
 
-  # Driver-only package from the latest release, and nefcon (driver installer) – both signed
-  $rel = Invoke-RestMethod -Headers @{ Authorization = "Bearer $env:GH_TOKEN" } 'https://api.github.com/repos/VirtualDrivers/Virtual-Display-Driver/releases/latest'
-  Write-Host "Virtual Display Driver release $($rel.tag_name): $(($rel.assets | ForEach-Object name) -join ', ')"
-  $asset = $rel.assets | Where-Object { $_.name -match '^VirtualDisplayDriver' -and $_.name -match 'Driver\.Only' -and $_.name -match 'x86|x64|amd64' -and $_.name -notmatch 'arm' } | Select-Object -First 1
-  if (-not $asset) { throw 'No driver-only x64 package found in the latest release' }
-  Invoke-WebRequest $asset.browser_download_url -OutFile "$tmp\driver.zip" -UseBasicParsing
+  # Fixed versions, checked against known SHA-256 hashes, so an update on their side can't change or break
+  # the tests (the driver's certificate is trusted on the test machine below). To update: download the new
+  # files, run Get-FileHash on them and change these lines.
+  $vdd = @{ Url  = 'https://github.com/VirtualDrivers/Virtual-Display-Driver/releases/download/25.7.23/VirtualDisplayDriver-x86.Driver.Only.zip'
+            Hash = 'E24210692B442B39AF763536330CE78B423F19342B7A7792C26DE3944E418B3A' }
+  $nef = @{ Url  = 'https://github.com/nefarius/nefcon/releases/download/v1.14.0/nefcon_v1.14.0.zip'
+            Hash = 'A15557DA24A9EFCA203158DE3B43B0EAF982DB231F0194031F1ED428BC13E669' }
+  foreach ($d in @(@{ F = "$tmp\driver.zip"; S = $vdd }, @{ F = "$tmp\nefcon.zip"; S = $nef })) {
+    Invoke-WebRequest $d.S.Url -OutFile $d.F -UseBasicParsing
+    $h = (Get-FileHash $d.F -Algorithm SHA256).Hash
+    if ($h -ne $d.S.Hash) { throw "Unexpected download (SHA-256 $h): $($d.S.Url)" }
+  }
+  Write-Host "Virtual Display Driver 25.7.23 and nefcon 1.14.0 (hashes checked)"
   Expand-Archive "$tmp\driver.zip" "$tmp\driver" -Force
-  Invoke-WebRequest 'https://github.com/nefarius/nefcon/releases/download/v1.14.0/nefcon_v1.14.0.zip' -OutFile "$tmp\nefcon.zip" -UseBasicParsing
   Expand-Archive "$tmp\nefcon.zip" "$tmp\nefcon" -Force
 
   Get-ChildItem "$tmp\driver" -Recurse | ForEach-Object { Write-Host "  $($_.FullName.Substring($tmp.Length)) $($_.Length)" }

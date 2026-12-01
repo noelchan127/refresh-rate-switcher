@@ -13,7 +13,7 @@ Unicode true
 !define APPNAME   "Refresh Rate Switcher"
 !define APPID     "RefreshRateSwitcher"
 !define EXENAME   "RefreshRateSwitcher.exe"
-!define VERSION   "1.2.3"
+!define VERSION   "1.2.4"
 !define PUBLISHER "Noel Chan"
 !define UNINSTKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APPID}"
 !define RUNKEY    "Software\Microsoft\Windows\CurrentVersion\Run"
@@ -68,6 +68,19 @@ Function .onInit
     ReadRegStr $1 HKCU "${RUNKEY}" "${APPID}"
     ${If} $1 == ""
       StrCpy $StartWithWindows 0
+    ${Else}
+      ; Turned off in Task Manager → Startup apps (stored as 12 bytes; an odd first byte means off)
+      System::Alloc 16
+      Pop $2
+      System::Call 'advapi32::RegGetValueW(p 0x80000001, w "${APPROVEDKEY}", w "${APPID}", i 0x08, p 0, p r2, *i 16) i .r3'   ; HKCU, binary only
+      ${If} $3 = 0
+        System::Call '*$2(&i1 .r4)'
+        IntOp $4 $4 & 1
+        ${If} $4 = 1
+          StrCpy $StartWithWindows 0
+        ${EndIf}
+      ${EndIf}
+      System::Free $2
     ${EndIf}
   ${EndIf}
   ; Command-line overrides (mainly for silent installs)
@@ -214,11 +227,13 @@ Section "Install"
   WriteUninstaller "$INSTDIR\Uninstall.exe"
 
   ; Start with Windows (per-user Run key). --background = tray only, no window at sign-in.
+  ; Like the app's own setting: an old "off" in Task Manager → Startup apps would keep it off, so clear it
   ${If} $StartWithWindows == 1
     WriteRegStr HKCU "${RUNKEY}" "${APPID}" '"$INSTDIR\${EXENAME}" --background'
   ${Else}
     DeleteRegValue HKCU "${RUNKEY}" "${APPID}"
   ${EndIf}
+  DeleteRegValue HKCU "${APPROVEDKEY}" "${APPID}"
 
   ; Start Menu shortcut (per-user Start Menu)
   CreateShortcut "$SMPROGRAMS\${APPNAME}.lnk" "$INSTDIR\${EXENAME}" "" "$INSTDIR\${EXENAME}" 0
