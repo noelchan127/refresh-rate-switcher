@@ -15,8 +15,9 @@ and needs no admin rights or internet access.
 > install it. See [Known limitations](#known-limitations) for how to restore DRR.
 
 This is a one-person hobby project I made to fix a personal annoyance. To report a problem or make a
-suggestion, use GitHub's [private reporting form](../../security/advisories/new) (only I can see it; there's
-no public issue tracker). I'll look at reports when I can, but please forgive me if I'm slow to respond.
+suggestion, open an [issue](../../issues) (issues are public, so please don't post personal details). For
+security problems, use the [private reporting form](../../security/advisories/new) instead. I'll look at
+reports when I can, but please forgive me if I'm slow to respond.
 
 ## Install
 Download `RefreshRateSwitcher-Setup-<version>.exe` from the [latest release](../../releases/latest) and run it. It installs per-user (no admin) to
@@ -149,8 +150,12 @@ which installs, upgrades, runs and uninstalls the app on Windows for every chang
 monitors (several refresh rates, plugged in and out) and a simulated charger, sleep and wake.
 
 ## Reporting problems and security issues
-Bugs, suggestions and security problems all go through the same
-[private reporting form](../../security/advisories/new). See [SECURITY.md](SECURITY.md) for details.
+Bugs and suggestions: open an [issue](../../issues). Please include the app version, your Windows version,
+your laptop or monitor model, and what happened (**Copy system info** on the About tab helps). Issues are
+public, so leave out anything personal.
+
+Security problems: please don't post them as issues. Use the
+[private reporting form](../../security/advisories/new) instead. See [SECURITY.md](SECURITY.md) for details.
 
 ## License
 Copyright (C) 2026 Noel Chan
