@@ -117,6 +117,7 @@ namespace RefreshRateSwitcher
             _aboutBody.Controls.Add(new Label { Text = "Version " + AppInfo.Version, AutoSize = true, Margin = new Padding(3, 2, 3, 10) });
             _aboutBody.Controls.Add(new Label { Text = AppInfo.Copyright, AutoSize = true, Margin = new Padding(3, 2, 3, 2) });
             _aboutBody.Controls.Add(Link("Made by ", AppInfo.Author, "", AppInfo.AuthorUrl));
+            _aboutBody.Controls.Add(Link("More apps: ", "noelchan127.github.io", "", AppInfo.HomeUrl));
             // The licence installed next to the app opens without internet; otherwise the copy on GitHub
             string localLicense = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(Application.ExecutablePath), "LICENSE.txt");
             _aboutBody.Controls.Add(Link("Licence: ", AppInfo.License, "", System.IO.File.Exists(localLicense) ? localLicense : AppInfo.LicenseUrl));

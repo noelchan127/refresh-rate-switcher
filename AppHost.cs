@@ -30,6 +30,7 @@ namespace RefreshRateSwitcher
         public const string Name = "Refresh Rate Switcher";
         public const string Author = "Noel Chan";
         public const string AuthorUrl = "https://github.com/noelchan127";
+        public const string HomeUrl = "https://noelchan127.github.io/";
         public const string RepoUrl = "https://github.com/noelchan127/refresh-rate-switcher";
         public const string ReleasesUrl = RepoUrl + "/releases/latest";
         public const string LicenseUrl = RepoUrl + "/blob/main/LICENSE";
