@@ -14,3 +14,6 @@ Earlier changes are listed in the [previous releases](https://github.com/noelcha
 Download the **RefreshRateSwitcher-Setup** installer below and run it. It installs just for your account (no admin), and upgrading keeps your settings. Windows SmartScreen may warn because the installer isn't code-signed: click **More info**, then **Run anyway**. To check your download, compare it with `SHA256SUMS.txt` (see the README).
 
 Requires Windows 10 (1903+) or 11. Not compatible with Windows 11 Dynamic refresh rate (DRR). Licensed under GNU GPL v3 (or later). Problems and suggestions: use the repository's private reporting form (Security tab → Report a vulnerability).
+
+### For the next release
+- About section: new link to all my apps at [noelchan127.github.io](https://noelchan127.github.io/)
